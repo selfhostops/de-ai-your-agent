@@ -1,0 +1,8 @@
+job_name,cadence,data_source,current_behavior,notes
+WatchBot,Every 15 min,6 HTTP /health JSON endpoints,"LLM reads JSON, checks status != ok or latency_ms > 500, alerts Telegram",96% healthy runs (~96 LLM wakeups/day)
+LogScout,Daily 06:00,24h error log query (~400 lines),"LLM reads raw logs, ignores known noisy warnings, writes summary",Frequent false positives and noisy context
+CertGuard,Daily 07:00,TLS cert check on 5 domains,LLM checks days_remaining < 14 and sends alert,Pure date math
+MailClerk,Every 15 min,Ops mailbox (IMAP/JMAP),LLM polls inbox for bounce/alert emails and summarizes,0 new emails on 95% of ticks (~96 wakeups/day)
+OpsLead,On-demand + hourly check,Multi-service metrics + runbooks,Correlates cross-service outages and suggests remediation,Needs real reasoning; drop blind hourly timer
+host-watchdog.sh,Every 5 min,Local OS disk/RAM/Docker daemon on n8n host,Restarts hung containers and sends emergency alert,Shares failure domain with n8n host
+backup-verify.sh,Daily 03:30,Local encrypted backup repository,Verifies snapshot integrity and retention,Requires local host access and independent failure domain
