@@ -1,0 +1,95 @@
+{
+  "_comment": "Sanitized Data Table schemas and fictional stand-in seed rows for controlling deterministic n8n workflows safely (Episode 2 of De-AI Your AI Agent).",
+  "tables": {
+    "ops_config": {
+      "description": "Central runtime feature flags, quiet hours, cooldowns, and escalation caps read by every Tier 0 / Hybrid workflow before alerting.",
+      "columns": {
+        "workflowKey": "string (primary key)",
+        "enabled": "boolean",
+        "shadowMode": "boolean (MUST default to true for all new workflows)",
+        "cooldownMinutes": "number",
+        "quietHoursStart": "string (HH:MM 24h local)",
+        "quietHoursEnd": "string (HH:MM 24h local)",
+        "bypassQuietHoursOnCritical": "boolean",
+        "alertChannels": "string (comma-separated: telegram,ntfy)",
+        "maxEscalationsPer24h": "number",
+        "ownerNotes": "string"
+      },
+      "sampleRows": [
+        {
+          "workflowKey": "watchbot_http_health",
+          "enabled": true,
+          "shadowMode": true,
+          "cooldownMinutes": 60,
+          "quietHoursStart": "22:00",
+          "quietHoursEnd": "07:00",
+          "bypassQuietHoursOnCritical": true,
+          "alertChannels": "telegram,ntfy",
+          "maxEscalationsPer24h": 1,
+          "ownerNotes": "Tier 0 replacement for WatchBot 15m HTTP health polling."
+        },
+        {
+          "workflowKey": "certguard_ssl_expiry",
+          "enabled": true,
+          "shadowMode": true,
+          "cooldownMinutes": 1440,
+          "quietHoursStart": "21:00",
+          "quietHoursEnd": "08:00",
+          "bypassQuietHoursOnCritical": false,
+          "alertChannels": "telegram",
+          "maxEscalationsPer24h": 0,
+          "ownerNotes": "Tier 0 daily SSL & domain expiry check (<14d warn, <7d critical)."
+        },
+        {
+          "workflowKey": "mailclerk_ops_inbox",
+          "enabled": true,
+          "shadowMode": true,
+          "cooldownMinutes": 30,
+          "quietHoursStart": "22:00",
+          "quietHoursEnd": "07:00",
+          "bypassQuietHoursOnCritical": false,
+          "alertChannels": "telegram,ntfy",
+          "maxEscalationsPer24h": 1,
+          "ownerNotes": "Tier 0 IMAP/filter trigger replacing 15m LLM inbox polling."
+        },
+        {
+          "workflowKey": "logscout_error_digest",
+          "enabled": true,
+          "shadowMode": true,
+          "cooldownMinutes": 120,
+          "quietHoursStart": "22:00",
+          "quietHoursEnd": "07:00",
+          "bypassQuietHoursOnCritical": false,
+          "alertChannels": "telegram",
+          "maxEscalationsPer24h": 1,
+          "ownerNotes": "Hybrid: Tier 0 noise filter -> Tier 1 local LLM summary only on new spikes."
+        }
+      ]
+    },
+    "ops_incidents": {
+      "description": "Stateful dedup watermarks, shadow-mode audit logs, and 24h steady-open circuit breaker counters.",
+      "columns": {
+        "dedupKey": "string (e.g., watchbot:api-gateway:http_502)",
+        "workflowKey": "string",
+        "severity": "string (info | warn | critical)",
+        "status": "string (shadow_logged | open | resolved)",
+        "firstSeenAt": "string (ISO-8601 UTC)",
+        "lastAlertedAt": "string (ISO-8601 UTC or empty if shadow)",
+        "escalationCount24h": "number",
+        "lastSummary": "string (sanitized short note)"
+      },
+      "sampleRows": [
+        {
+          "dedupKey": "watchbot:api-gateway:http_502",
+          "workflowKey": "watchbot_http_health",
+          "severity": "critical",
+          "status": "shadow_logged",
+          "firstSeenAt": "2026-01-15T14:30:00Z",
+          "lastAlertedAt": "",
+          "escalationCount24h": 0,
+          "lastSummary": "SHADOW_WOULD_ALERT: api.example.internal returned HTTP 502 (latency 1840ms)"
+        }
+      ]
+    }
+  }
+}
